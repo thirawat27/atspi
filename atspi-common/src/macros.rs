@@ -323,8 +323,8 @@ macro_rules! impl_from_dbus_message {
 				} else {
 					Err(AtspiError::SignatureMatch(format!(
 						"signature mismatch: expected: {}, signal body: {}",
-						msg.body().signature(),
 						<Self as MessageConversion>::Body::SIGNATURE,
+						msg.body().signature(),
 					)))
 				}
 			}
@@ -801,7 +801,6 @@ macro_rules! event_wrapper_test_cases {
 				mod_type.expect("Should convert from `$ufet::default()` built `Message` back into a interface event enum variant wrapping an inner type. Check the `impl_from_dbus_message` macro.");
 			}
 
-
 		}
 	};
 }
@@ -863,6 +862,62 @@ macro_rules! event_test_cases {
 			);
 			assert_eq!(specific_event.path(), generic_event.path(), "Paths do not match. hint: {hint}");
 			assert_eq!(specific_event.sender(), generic_event.sender(), "Senders do not match. hint: {hint}");
+			}
+
+			#[test]
+			fn match_rule_and_registry_string_agree_with_member_and_interface() {
+				// The registry daemon normalises a registered event string by upper-casing the first
+				// letter of every `:` or `-` separated segment and dropping the dashes
+				// (`ensure_proper_format` in at-spi2-core's `registryd/registry.c`); the result is then
+				// compared case-sensitively against the D-Bus interface and member names.
+				fn ensure_proper_format(name: &str) -> String {
+					let mut out = String::with_capacity(name.len());
+					let mut need_upper = true;
+					for c in name.chars() {
+						if need_upper {
+							out.extend(c.to_uppercase());
+							need_upper = false;
+						} else if c == '-' {
+							need_upper = true;
+						} else if c == ':' {
+							need_upper = true;
+							out.push(c);
+						} else {
+							out.push(c);
+						}
+					}
+					out
+				}
+
+				let event = <$ufet>::default();
+				let member = event.member();
+				let interface = event.interface();
+
+				let match_rule = event.match_rule();
+				assert!(
+					match_rule.contains(&format!("member='{member}'")),
+					"match rule `{match_rule}` does not select member `{member}`"
+				);
+				assert!(
+					match_rule.contains(&format!("interface='{interface}'")),
+					"match rule `{match_rule}` does not select interface `{interface}`"
+				);
+
+				// Only `org.a11y.atspi.Event.*` signals are forwarded based on registered event strings.
+				// `uUshade` is a typo in the upstream protocol description that nothing emits.
+				if !interface.starts_with("org.a11y.atspi.Event.") || member == "uUshade" {
+					return;
+				}
+
+				let registry_string = event.registry_string();
+				let category = interface.rsplit('.').next().unwrap();
+				let normalised = ensure_proper_format(registry_string);
+				let full = format!("{category}:{member}");
+				let short = format!("{category}:");
+				assert!(
+					normalised == full || (category == member && normalised == short),
+					"registry string `{registry_string}` (normalised: `{normalised}`) does not match `{full}`"
+				);
 			}
 
 			zbus_message_test_case!($ufet, $qt);

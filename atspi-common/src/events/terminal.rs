@@ -46,8 +46,7 @@ pub struct ApplicationChangedEvent {
 
 impl_event_type_properties_for_event!(ApplicationChangedEvent);
 
-/// The width of a terminal emulator has changed sufficiently such that the number of characters
-/// able to fit on one *visual* line has changed.
+/// The width of a single character (cell) in a terminal emulator has changed.
 #[derive(Debug, PartialEq, Clone, serde::Serialize, serde::Deserialize, Eq, Hash, Default)]
 pub struct CharWidthChangedEvent {
 	/// The [`crate::ObjectRef`] which the event applies to.
@@ -92,7 +91,7 @@ impl_member_interface_registry_string_and_match_rule_for_event!(
 	CharWidthChangedEvent,
 	"CharwidthChanged",
 	"org.a11y.atspi.Event.Terminal",
-	"terminal:char-width-changed",
+	"terminal:charwidth-changed",
 	"type='signal',interface='org.a11y.atspi.Event.Terminal',member='CharwidthChanged'"
 );
 

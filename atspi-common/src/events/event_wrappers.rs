@@ -541,7 +541,7 @@ impl DBusMatchRule for DocumentEvents {
 }
 
 impl RegistryEventString for DocumentEvents {
-	const REGISTRY_EVENT_STRING: &'static str = "Document:";
+	const REGISTRY_EVENT_STRING: &'static str = "document:";
 }
 
 impl EventTypeProperties for DocumentEvents {
@@ -1320,6 +1320,8 @@ impl EventWrapperMessageConversion for CacheEvents {
 }
 
 impl_tryfrommessage_for_event_wrapper!(CacheEvents);
+
+impl_from_interface_event_enum_for_event!(CacheEvents, Event::Cache);
 
 impl_from_user_facing_event_for_interface_event_enum!(
 	LegacyAddAccessibleEvent,
@@ -2146,3 +2148,17 @@ impl TryFrom<Event> for AvailableEvent {
 }
 
 event_wrapper_test_cases!(EventListenerEvents, EventListenerRegisteredEvent);
+
+#[cfg(test)]
+mod tests {
+	use super::{CacheEvents, Event};
+	use crate::events::cache::RemoveAccessibleEvent;
+
+	#[test]
+	fn cache_events_convert_into_event_and_back() {
+		let cache_events = CacheEvents::Remove(RemoveAccessibleEvent::default());
+		let event = Event::from(cache_events.clone());
+		assert!(matches!(event, Event::Cache(_)));
+		assert_eq!(CacheEvents::try_from(event).unwrap(), cache_events);
+	}
+}
