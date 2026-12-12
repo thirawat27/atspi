@@ -157,7 +157,6 @@ impl Peer {
 	}
 
 	/// Returns the p2p [`Connection`][zbus::Connection] of the peer.
-	#[must_use]
 	pub fn connection(&self) -> &zbus::Connection {
 		&self.p2p_connection
 	}
@@ -502,9 +501,10 @@ impl Peers {
 	fn remove_well_known(&self, well_known_name: &WellKnownName<'_>, name_owner: &UniqueName<'_>) {
 		let mut peers = self.peers.lock().expect("lock already held by current thread");
 		let owned_well_known_name = OwnedWellKnownName::from(well_known_name.clone());
+		// Keep every peer, except the one that holds this well-known name and is owned by `name_owner`.
 		peers.retain(|peer| {
-			(peer.well_known_name() != Some(&owned_well_known_name))
-				&& peer.unique_name() == name_owner
+			peer.well_known_name() != Some(&owned_well_known_name)
+				|| peer.unique_name() != name_owner
 		});
 	}
 

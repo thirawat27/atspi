@@ -94,7 +94,7 @@ impl AccessibilityConnection {
 	/// You may want to call this if you have the accessibility bus address and want a connection with
 	/// a convenient async event stream provisioning.
 	///
-	/// Without address, you will want to call  `open`, which tries to obtain the accessibility bus' address
+	/// Without address, you will want to call [`Self::new`], which tries to obtain the accessibility bus' address
 	/// on your behalf.
 	///
 	/// # Errors
@@ -243,7 +243,7 @@ impl AccessibilityConnection {
 	}
 
 	/// Deregisters an event as defined in [`atspi_common::events`].\
-	/// This function registers a single event, like so:
+	/// This function deregisters a single event, like so:
 	///
 	/// # Example
 	/// ```rust
@@ -312,7 +312,7 @@ impl AccessibilityConnection {
 
 	/// This calls [`Self::add_registry_event`] and [`Self::add_match_rule`], two components necessary to receive accessibility events.
 	/// # Errors
-	/// This will only fail if [`Self::add_registry_event`[ or [`Self::add_match_rule`] fails.
+	/// This will only fail if [`Self::add_registry_event`] or [`Self::add_match_rule`] fails.
 	pub async fn register_event<T: RegistryEventString + DBusMatchRule>(
 		&self,
 	) -> Result<(), AtspiError> {
